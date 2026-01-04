@@ -1,0 +1,171 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        -400
+      ],
+      "id": "4a760f16-63f3-4b68-b659-410996835748",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://timesofindia.indiatimes.com/rssfeeds/66949542.cms",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -1632,
+        -528
+      ],
+      "id": "3d73fba5-acb3-437a-a827-04793bb9e634",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "jsCode": "const hoursLimit = 20000; \nconst now = new Date();\nconst timeThreshold = now.getTime() - (hoursLimit * 60 * 60 * 1000);\n\nconst latestPosts = items.filter(item => {\n  if (!item.json.pubDate) return false;\n  const postDate = new Date(item.json.pubDate);\n  return postDate.getTime() > timeThreshold;\n});\n\n// Take only the first 2 items for safer testing\nreturn latestPosts.slice(0, 2);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        -368
+      ],
+      "id": "ec436bdb-ad95-4e0c-affc-a3610982c295",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"post_title\": \"Attractive Title\",\n  \"caption\": \"Social media content here\",\n  \"hashtags\": \"#news #tech #ai\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        -256
+      ],
+      "id": "a3f0212a-4725-428a-85b2-4f96e8537d8c",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        -256
+      ],
+      "id": "1a91ef0c-a1b9-4a2c-be94-c81b15d9a062",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XRCE6QcW1o7xl7OG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=generate social content from the folowing text from title {{ $json.title }}  {{ $json.content }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1008,
+        -528
+      ],
+      "id": "5e91a3b7-2da5-4159-988c-ba32cc7aaecb",
+      "name": "AI Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1a650936-bc32-4966-ae06-0e5a33c4e893",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f5b78d8c65d31b9b04e3407329ea1631665e3325b300421ee0c36d276122472"
+  },
+  "id": "wTq4JEQuYVSRAAiJ",
+  "tags": []
+}
